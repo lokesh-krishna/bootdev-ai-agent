@@ -2,23 +2,20 @@ import os
 
 
 def get_files_info(working_directory, directory="."):
-    absolute_working_directory = os.path.abspath(working_directory)
-    target_dir = os.path.normpath(os.path.join(absolute_working_directory, directory))
+    abs_path = os.path.abspath(working_directory)
+    target_dir = os.path.normpath(os.path.join(abs_path, directory))
 
-    if not os.path.isdir(directory):
-        return f"Error: '{directory}' is not a directory"
-    if (
-        os.path.commonpath([absolute_working_directory, target_dir])
-        != working_directory
-    ):
+    if not os.path.isdir(target_dir):
+        return f"Error: '{target_dir}' is not a directory"
+
+    if os.path.commonpath([abs_path, target_dir]) != abs_path:
         return f"Error: Cannot list '{directory}' as it is outside the permitted working directory"
     else:
         path_contents = os.listdir(target_dir)
         item_list = []
         for element in path_contents:
             item_list.append(
-                f"{element}: file_size={os.path.getsize(element)}, is_dir={os.path.isdir(element)}"
+                f"{element}: file_size={os.path.getsize(os.path.join(target_dir, element))}, is_dir={os.path.isdir(os.path.join(target_dir, element))}"
             )
-        print(f"Result for {directory} directory:")
-        for item in item_list:
-            print(f"{item}")
+        results_string = "\n".join(item_list)
+        return f"{results_string}"
