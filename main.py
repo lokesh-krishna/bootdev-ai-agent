@@ -1,5 +1,6 @@
 import os
 import argparse
+from prompts import system_prompt
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
@@ -22,7 +23,11 @@ messages = [types.Content(role="user", parts=[types.Part(text=args.user_prompt)]
 
 # Create client and gnerate content
 client = genai.Client(api_key=my_api_key)
-response = client.models.generate_content(model="gemini-2.5-flash", contents=messages)
+response = client.models.generate_content(
+    model="gemini-2.5-flash",
+    contents=messages,
+    config=types.GenerateContentConfig(system_instruction=system_prompt),
+)
 
 # Check if response was successful before printing it
 if not response.usage_metadata:
