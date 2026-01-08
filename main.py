@@ -4,6 +4,7 @@ from prompts import system_prompt
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
+from call_function import available_functions
 
 # Load variables from .env and access the api_key
 load_dotenv()
@@ -26,7 +27,9 @@ client = genai.Client(api_key=my_api_key)
 response = client.models.generate_content(
     model="gemini-2.5-flash",
     contents=messages,
-    config=types.GenerateContentConfig(system_instruction=system_prompt),
+    config=types.GenerateContentConfig(
+        system_instruction=system_prompt, tools=[available_functions]
+    ),
 )
 
 # Check if response was successful before printing it
@@ -36,6 +39,14 @@ elif args.verbose:
     print(f"User prompt: {args.user_prompt}")
     print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}")
     print(f"Response tokens: {response.usage_metadata.candidates_token_count}")
-    print(f"Response:\n{response.text}")
+    if not response.function_calls:
+        print(f"Response:\n{response.text}")
+    else:
+        for i in response.function_calls:
+            print(f"Calling function: {i.name}({i.args})")
 else:
-    print(f"Response:\n{response.text}")
+    if not response.function_calls:
+        print(f"Response:\n{response.text}")
+    else:
+        for i in response.function_calls:
+            print(f"Calling function: {i.name}({i.args})")
