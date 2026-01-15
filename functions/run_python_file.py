@@ -34,7 +34,7 @@ def run_python_file(working_directory, file_path, args: list = None):
         return f"Error: executing Python file: {e}"
 
 
-schema_get_files_info = types.FunctionDeclaration(
+schema_run_python_file = types.FunctionDeclaration(
     name="run_python_file",
     description="Given a python file, run it and present the output along with errors if there are any",
     parameters=types.Schema(
@@ -47,7 +47,9 @@ schema_get_files_info = types.FunctionDeclaration(
             "args": types.Schema(
                 type=types.Type.ARRAY,
                 description="List of arguments to pass to the function",
+                items=types.Schema(type=types.Type.STRING),
             ),
         },
+        required=["file_path"],
     ),
 )

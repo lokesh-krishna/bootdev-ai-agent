@@ -25,8 +25,8 @@ def get_file_content(working_directory, file_path):
         print(f"Error: {e}")
 
 
-schema_get_files_info = types.FunctionDeclaration(
-    name="get_files_content",
+schema_get_file_content = types.FunctionDeclaration(
+    name="get_file_content",
     description="Get the contents of the specified file",
     parameters=types.Schema(
         type=types.Type.OBJECT,
@@ -36,5 +36,6 @@ schema_get_files_info = types.FunctionDeclaration(
                 description="Path to the file whose contents are going to be presented",
             ),
         },
+        required=["file_path"],
     ),
 )

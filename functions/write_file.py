@@ -20,7 +20,7 @@ def write_file(working_directory, file_path, content):
         print(f"Error: {e}")
 
 
-schema_get_files_info = types.FunctionDeclaration(
+schema_write_file = types.FunctionDeclaration(
     name="write_file",
     description="Write the provided content into the file at the path provided, creating it if it doesn't already exist.",
     parameters=types.Schema(
@@ -35,5 +35,6 @@ schema_get_files_info = types.FunctionDeclaration(
                 description="The content that will be written into the file path provided",
             ),
         },
+        required=["file_path", "content"],
     ),
 )
