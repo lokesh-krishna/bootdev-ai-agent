@@ -3,7 +3,7 @@ import subprocess
 from google.genai import types
 
 
-def run_python_file(working_directory, file_path, args: list = None):
+def run_python_file(working_directory, file_path, args=None):
     try:
         abs_path = os.path.abspath(working_directory)
         target_path = os.path.normpath(os.path.join(abs_path, file_path))
