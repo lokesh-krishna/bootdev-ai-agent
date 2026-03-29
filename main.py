@@ -42,6 +42,10 @@ for _ in range(20):
             ),
         )
 
+        if response.candidates:
+            for i in response.candidates:
+                messages.append(i.content)
+
         # Check if response was successful before printing it
         if not response.usage_metadata:
             raise RuntimeError("failed api request")
