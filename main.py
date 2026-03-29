@@ -31,54 +31,60 @@ def main():
     # Create client and generate content
 
 
-def generate_content(client, messages, verbose):
-    response = client.models.generate_content(
-        model="gemini-2.5-flash",
-        contents=messages,
-        config=types.GenerateContentConfig(
-            system_instruction=system_prompt, tools=[available_functions]
-        ),
-    )
+for _ in range(20):
 
-    # Check if response was successful before printing it
-    if not response.usage_metadata:
-        raise RuntimeError("failed api request")
-    elif verbose:
-        print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}")
-        print(f"Response tokens: {response.usage_metadata.candidates_token_count}")
-        if not response.function_calls:
-            print(f"Response:\n{response.text}")
-        else:
-            function_results = []
-            for i in response.function_calls:
-                function_call_result = call_function(i)
-                if not function_call_result.parts:
-                    raise Exception("parts list is empty")
-                elif function_call_result.parts[0].function_response is None:
-                    raise Exception("Not a function response object")
-                elif function_call_result.parts[0].function_response.response is None:
-                    raise Exception("Actual function result not available")
-                else:
-                    function_results.append(function_call_result.parts[0])
-                    print(
-                        f"-> {function_call_result.parts[0].function_response.response}"
-                    )
+    def generate_content(client, messages, verbose):
+        response = client.models.generate_content(
+            model="gemini-2.5-flash",
+            contents=messages,
+            config=types.GenerateContentConfig(
+                system_instruction=system_prompt, tools=[available_functions]
+            ),
+        )
 
-    else:
-        if not response.function_calls:
-            print(f"Response:\n{response.text}")
+        # Check if response was successful before printing it
+        if not response.usage_metadata:
+            raise RuntimeError("failed api request")
+        elif verbose:
+            print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}")
+            print(f"Response tokens: {response.usage_metadata.candidates_token_count}")
+            if not response.function_calls:
+                print(f"Response:\n{response.text}")
+            else:
+                function_results = []
+                for i in response.function_calls:
+                    function_call_result = call_function(i)
+                    if not function_call_result.parts:
+                        raise Exception("parts list is empty")
+                    elif function_call_result.parts[0].function_response is None:
+                        raise Exception("Not a function response object")
+                    elif (
+                        function_call_result.parts[0].function_response.response is None
+                    ):
+                        raise Exception("Actual function result not available")
+                    else:
+                        function_results.append(function_call_result.parts[0])
+                        print(
+                            f"-> {function_call_result.parts[0].function_response.response}"
+                        )
+
         else:
-            function_results = []
-            for i in response.function_calls:
-                function_call_result = call_function(i)
-                if not function_call_result.parts:
-                    raise Exception("parts list is empty")
-                elif function_call_result.parts[0].function_response is None:
-                    raise Exception("Not a function response object")
-                elif function_call_result.parts[0].function_response.response is None:
-                    raise Exception("Actual function result not available")
-                else:
-                    function_results.append(function_call_result.parts[0])
+            if not response.function_calls:
+                print(f"Response:\n{response.text}")
+            else:
+                function_results = []
+                for i in response.function_calls:
+                    function_call_result = call_function(i)
+                    if not function_call_result.parts:
+                        raise Exception("parts list is empty")
+                    elif function_call_result.parts[0].function_response is None:
+                        raise Exception("Not a function response object")
+                    elif (
+                        function_call_result.parts[0].function_response.response is None
+                    ):
+                        raise Exception("Actual function result not available")
+                    else:
+                        function_results.append(function_call_result.parts[0])
 
 
 if __name__ == "__main__":
