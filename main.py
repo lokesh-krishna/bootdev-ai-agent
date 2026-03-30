@@ -1,4 +1,5 @@
 import os
+import sys
 import argparse
 
 from prompts import system_prompt
@@ -26,69 +27,56 @@ def main():
     messages = [types.Content(role="user", parts=[types.Part(text=args.user_prompt)])]
     if args.verbose:
         print(f"User prompt: {args.user_prompt}\n")
-    generate_content(client, messages, args.verbose)
+    for _ in range(20):
+        final_response = generate_content(client, messages, args.verbose)
+        if final_response:
+            print("Final response:")
+            print(final_response)
+            return
+
+    print("Maximum number of iterations reached but no valid response found")
+    sys.exit(1)
 
     # Create client and generate content
 
 
-for _ in range(20):
+def generate_content(client, messages, verbose):
+    response = client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents=messages,
+        config=types.GenerateContentConfig(
+            system_instruction=system_prompt, tools=[available_functions]
+        ),
+    )
 
-    def generate_content(client, messages, verbose):
-        response = client.models.generate_content(
-            model="gemini-2.5-flash",
-            contents=messages,
-            config=types.GenerateContentConfig(
-                system_instruction=system_prompt, tools=[available_functions]
-            ),
-        )
+    if response.candidates:
+        for i in response.candidates:
+            messages.append(i.content)
 
-        if response.candidates:
-            for i in response.candidates:
-                messages.append(i.content)
+    # Check if response was successful before printing it
+    if not response.usage_metadata:
+        raise RuntimeError("failed api request")
+    elif verbose:
+        print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}")
+        print(f"Response tokens: {response.usage_metadata.candidates_token_count}")
 
-        # Check if response was successful before printing it
-        if not response.usage_metadata:
-            raise RuntimeError("failed api request")
-        elif verbose:
-            print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}")
-            print(f"Response tokens: {response.usage_metadata.candidates_token_count}")
-            if not response.function_calls:
-                print(f"Response:\n{response.text}")
+    if not response.function_calls:
+        return response.text
+    else:
+        function_results = []
+        for i in response.function_calls:
+            function_call_result = call_function(i)
+            if not function_call_result.parts:
+                raise Exception("parts list is empty")
+            elif function_call_result.parts[0].function_response is None:
+                raise Exception("Not a function response object")
+            elif function_call_result.parts[0].function_response.response is None:
+                raise Exception("Actual function result not available")
             else:
-                function_results = []
-                for i in response.function_calls:
-                    function_call_result = call_function(i)
-                    if not function_call_result.parts:
-                        raise Exception("parts list is empty")
-                    elif function_call_result.parts[0].function_response is None:
-                        raise Exception("Not a function response object")
-                    elif (
-                        function_call_result.parts[0].function_response.response is None
-                    ):
-                        raise Exception("Actual function result not available")
-                    else:
-                        function_results.append(function_call_result.parts[0])
-                        print(
-                            f"-> {function_call_result.parts[0].function_response.response}"
-                        )
-
-        else:
-            if not response.function_calls:
-                print(f"Response:\n{response.text}")
-            else:
-                function_results = []
-                for i in response.function_calls:
-                    function_call_result = call_function(i)
-                    if not function_call_result.parts:
-                        raise Exception("parts list is empty")
-                    elif function_call_result.parts[0].function_response is None:
-                        raise Exception("Not a function response object")
-                    elif (
-                        function_call_result.parts[0].function_response.response is None
-                    ):
-                        raise Exception("Actual function result not available")
-                    else:
-                        function_results.append(function_call_result.parts[0])
+                function_results.append(function_call_result.parts[0])
+                if verbose:
+                    print(f" - Calling function: {i.name}")
+        messages.append(types.Content(role="user", parts=function_results))
 
 
 if __name__ == "__main__":
